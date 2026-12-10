@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'website/**'
+      - THIRD_PARTY_NOTICES.txt
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -25,6 +26,8 @@ jobs:
         uses: actions/checkout@v7
       - name: Configure Pages
         uses: actions/configure-pages@v6
+      - name: Add the third-party notices
+        run: cp THIRD_PARTY_NOTICES.txt website/
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v5
         with:

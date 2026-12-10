@@ -35,6 +35,7 @@ modules:
       - install -Dm755 src-tauri/target/release/apix /app/bin/apix
       - install -Dm644 flatpak/io.github.terminalis.Apix.desktop /app/share/applications/io.github.terminalis.Apix.desktop
       - install -Dm644 flatpak/io.github.terminalis.Apix.metainfo.xml /app/share/metainfo/io.github.terminalis.Apix.metainfo.xml
+      - install -Dm644 -t /app/share/licenses/io.github.terminalis.Apix LICENSE THIRD_PARTY_NOTICES.txt
       - install -Dm644 src-tauri/icons/32x32.png /app/share/icons/hicolor/32x32/apps/io.github.terminalis.Apix.png
       - install -Dm644 src-tauri/icons/128x128.png /app/share/icons/hicolor/128x128/apps/io.github.terminalis.Apix.png
       - install -Dm644 src-tauri/icons/128x128@2x.png /app/share/icons/hicolor/256x256/apps/io.github.terminalis.Apix.png

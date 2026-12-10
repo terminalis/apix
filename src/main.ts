@@ -24,6 +24,7 @@ import { cutoutTool } from "./tools/cutoutTool";
 import { lassoTool, marqueeTool, wandTool } from "./tools/select";
 import type { ToolEvent } from "./tools/tool";
 import { mountMenubar } from "./ui/menubar";
+import { noticesDialog } from "./ui/notices";
 import { shortcutsDialog } from "./ui/shortcuts";
 import { runOp } from "./ui/opDialog";
 import { mountDock } from "./ui/dock";
@@ -99,7 +100,10 @@ const actions = buildActions(editor, dock, showNewDialog, (mode) => {
 const openOp = (op: Op) => runOp(editor, runner, op, pickCube);
 const adjustActions = opActions(editor, adjustments, openOp);
 const filterActions = filterGroups.map((g) => opActions(editor, g, openOp));
-const menus = buildMenus(actions, adjustActions, filterActions, [{ label: "Keyboard shortcuts…", run: () => shortcutsDialog(menus, editor.tools), enabled: () => true }]);
+const menus = buildMenus(actions, adjustActions, filterActions, [
+  { label: "Keyboard shortcuts…", run: () => shortcutsDialog(menus, editor.tools), enabled: () => true },
+  { label: "Third-party notices…", run: noticesDialog, enabled: () => true },
+]);
 mountMenubar($("menubar"), menus);
 mountToolbar($("toolbar"), editor);
 mountOptionsbar($("optionsbar"), editor);

@@ -4,6 +4,7 @@ version = "1.0.0"
 description = "A layer-based image editor"
 license = "GPL-3.0-or-later"
 edition = "2024"
+publish = false
 
 [lib]
 name = "apix_lib"

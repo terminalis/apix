@@ -652,6 +652,20 @@ dialog input[type="number"] {
   width: 640px;
 }
 
+.notices-dialog {
+  width: 720px;
+}
+
+.notices-dialog pre {
+  margin: 0 0 14px;
+  padding: 8px;
+  height: 65vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
 .shortcut-sections {
   columns: 2;
   column-gap: 32px;
