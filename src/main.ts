@@ -1,7 +1,7 @@
 import { buildActions, buildMenus, opActions, type Action } from "./actions";
 import { hasFreshClip, pasteInternal } from "./edit";
 import { Editor } from "./editor";
-import { isTauri } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { confirmDiscard, importBlob, newDocument, openLaunchFile, pickCube, pickImageCanvas } from "./io";
 import { adjustments, filterGroups } from "./ops/registry";
@@ -102,6 +102,7 @@ const adjustActions = opActions(editor, adjustments, openOp);
 const filterActions = filterGroups.map((g) => opActions(editor, g, openOp));
 const menus = buildMenus(actions, adjustActions, filterActions, [
   { label: "Keyboard shortcuts…", run: () => shortcutsDialog(menus, editor.tools), enabled: () => true },
+  { label: "Report a problem…", run: () => void invoke("report_problem").catch(reportError), enabled: () => true },
   { label: "Third-party notices…", run: noticesDialog, enabled: () => true },
 ]);
 mountMenubar($("menubar"), menus);
