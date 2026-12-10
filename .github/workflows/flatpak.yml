@@ -1,0 +1,62 @@
+name: flatpak
+
+on:
+  pull_request:
+    paths:
+      - flatpak/**
+      - src-tauri/Cargo.toml
+      - src-tauri/Cargo.lock
+      - package-lock.json
+      - src-tauri/tauri*.json
+      - tools/flatpak-cargo-sources.sh
+      - tools/flatpak-node-sources.sh
+      - .github/workflows/flatpak.yml
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  flatpak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read the app version from package.json
+        id: read
+        run: |
+          version=$(sed -n 's/^  "version": *"\([^"]*\)".*/\1/p' package.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Generate cargo-sources.json
+        run: bash tools/flatpak-cargo-sources.sh
+
+      - name: Generate node-sources.json
+        run: bash tools/flatpak-node-sources.sh
+
+      - name: Lint the manifest
+        run: flatpak-builder-lint manifest flatpak/io.github.terminalis.Apix.yml
+
+      - name: Build the bundle
+        uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          manifest-path: flatpak/io.github.terminalis.Apix.yml
+          bundle: Apix_${{ steps.read.outputs.version }}_x86_64.flatpak
+          artifact-name: apix-flatpak-x86_64
+          build-dir: builddir
+          cache-key: flatpak-builder-${{ hashFiles('flatpak/io.github.terminalis.Apix.yml', 'src-tauri/Cargo.lock', 'package-lock.json') }}
+
+      - name: Show the catalogue report
+        continue-on-error: true
+        run: |
+          appstreamcli --version
+          appstreamcli compose --print-report full --no-color --prefix=/ --origin=io.github.terminalis.Apix \
+            --components=io.github.terminalis.Apix,io.github.terminalis.Apix.desktop \
+            --result-root=/tmp/compose builddir/files
+
+      - name: Lint the build
+        run: flatpak-builder-lint --exceptions --user-exceptions flatpak/lint-exceptions.json repo repo

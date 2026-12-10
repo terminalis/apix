@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.terminalis.Apix</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <name>Apix</name>
+  <summary>Edit images with layers and AI</summary>
+  <developer id="io.github.terminalis">
+    <name>terminalis</name>
+  </developer>
+
+  <description>
+    <p>
+      Apix is an image editor with layers, masks and blend modes, 26 tools, 21 adjustments and 37 filters.
+      Its AI tools run on your own computer.
+    </p>
+    <ul>
+      <li>Select subject, AI Auto Mask and Cutout find the subject of a photo and select it, mask it or cut it out</li>
+      <li>AI extract layers splits a photo into subject and background layers, with the gap filled</li>
+      <li>Super scale enlarges an image 2×, 3×, 4× or 8×</li>
+      <li>Generative fill and expand work with an image-editing provider you choose, using your own key</li>
+    </ul>
+    <p>
+      Each AI model downloads once, when you choose, and is checked against a fixed hash before use.
+      Projects save as OpenRaster (.ora), with masks, blend modes and editable text, shapes and frames.
+      Finished images save as JPG, PNG, WebP or PDF.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.github.terminalis.Apix.desktop</launchable>
+  <provides>
+    <binary>apix</binary>
+    <mediatype>image/openraster</mediatype>
+    <mediatype>image/png</mediatype>
+    <mediatype>image/jpeg</mediatype>
+    <mediatype>image/webp</mediatype>
+  </provides>
+
+  <url type="homepage">https://terminalis.github.io/apix/</url>
+  <url type="bugtracker">https://github.com/terminalis/apix/issues</url>
+  <url type="vcs-browser">https://github.com/terminalis/apix</url>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>A layered landscape open in Apix</caption>
+      <image>https://terminalis.github.io/apix/screenshots/apix-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The same image in the dark theme</caption>
+      <image>https://terminalis.github.io/apix/screenshots/apix-dark.png</image>
+    </screenshot>
+  </screenshots>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#1f6cb0</color>
+    <color type="primary" scheme_preference="dark">#1f6cb0</color>
+  </branding>
+
+  <content_rating type="oars-1.1"/>
+
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+
+  <releases>
+    <release version="1.0.0" date="2026-12-09">
+      <description>
+        <p>Apix is now available as a desktop app.</p>
+      </description>
+    </release>
+  </releases>
+</component>

@@ -1,0 +1,63 @@
+id: io.github.terminalis.Apix
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+  - org.freedesktop.Sdk.Extension.node22
+command: apix
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  - --share=network
+  - --talk-name=org.freedesktop.secrets
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/node22/bin
+modules:
+  - name: apix
+    buildsystem: simple
+    build-options:
+      env:
+        CARGO_HOME: /run/build/apix/cargo
+        npm_config_cache: /run/build/apix/flatpak-node/npm-cache
+        npm_config_offline: 'true'
+        XDG_CACHE_HOME: /run/build/apix/flatpak-node/cache
+        ORT_LIB_LOCATION: /run/build/apix/onnxruntime
+    build-commands:
+      - mkdir -p onnxruntime
+      - python3 -c "import lzma, sys; sys.stdout.buffer.write(lzma.decompress(open('onnxruntime.tar.lzma2', 'rb').read(), format=lzma.FORMAT_RAW, filters=[{'id':lzma.FILTER_LZMA2, 'dict_size':1 << 26}]))" | tar -x -C onnxruntime
+      - npm ci --ignore-scripts
+      - npm run build
+      - cargo --offline fetch --manifest-path src-tauri/Cargo.toml --verbose
+      - cargo --offline build --release --locked --features tauri/custom-protocol --manifest-path src-tauri/Cargo.toml
+      - install -Dm755 src-tauri/target/release/apix /app/bin/apix
+      - install -Dm644 flatpak/io.github.terminalis.Apix.desktop /app/share/applications/io.github.terminalis.Apix.desktop
+      - install -Dm644 flatpak/io.github.terminalis.Apix.metainfo.xml /app/share/metainfo/io.github.terminalis.Apix.metainfo.xml
+      - install -Dm644 src-tauri/icons/32x32.png /app/share/icons/hicolor/32x32/apps/io.github.terminalis.Apix.png
+      - install -Dm644 src-tauri/icons/128x128.png /app/share/icons/hicolor/128x128/apps/io.github.terminalis.Apix.png
+      - install -Dm644 src-tauri/icons/128x128@2x.png /app/share/icons/hicolor/256x256/apps/io.github.terminalis.Apix.png
+      - install -Dm644 src-tauri/icons/icon.png /app/share/icons/hicolor/512x512/apps/io.github.terminalis.Apix.png
+    sources:
+      - type: dir
+        path: ..
+        skip:
+          - .git
+          - .flatpak-builder
+          - builddir
+          - repo
+          - node_modules
+          - src-tauri/target
+          - dist
+          - out
+          - spec
+          - website
+      - type: file
+        url: https://cdn.pyke.io/0/pyke:ort-rs/ms@1.31.0/x86_64-unknown-linux-gnu.tar.lzma2
+        sha256: 02aac0d3b4927026292088986d7a377c657c88761b1c068be217a67b35447678
+        dest-filename: onnxruntime.tar.lzma2
+        only-arches:
+          - x86_64
+      - cargo-sources.json
+      - node-sources.json

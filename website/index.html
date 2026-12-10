@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Apix: layers, filters and AI in one free image editor</title>
+<meta name="description" content="Apix is a free, open-source image editor for Windows and Linux, with layers, masks, 26 tools, 21 adjustments, 37 filters and AI that runs on your own computer: select subject, cutout, extract layers and super scale.">
+<link rel="canonical" href="https://terminalis.github.io/apix/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111216" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="author" content="terminalis">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Apix">
+<meta property="og:url" content="https://terminalis.github.io/apix/">
+<meta property="og:title" content="Apix: layers, filters and AI in one free image editor">
+<meta property="og:description" content="A free, open-source image editor for Windows and Linux. Layers, masks, 37 filters, and AI for selecting, cutting out and upscaling that runs on your own computer.">
+<meta property="og:image" content="https://terminalis.github.io/apix/brand/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Apix card: the app icon and the line 'Layers, filters and AI, in one free image editor', beside the Apix window with a layered landscape open.">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Apix: layers, filters and AI in one free image editor">
+<meta name="twitter:description" content="A free, open-source image editor for Windows and Linux. Layers, masks, 37 filters, and AI for selecting, cutting out and upscaling that runs on your own computer.">
+<meta name="twitter:image" content="https://terminalis.github.io/apix/brand/og-image.png">
+<meta name="twitter:image:alt" content="Apix card: the app icon and the line 'Layers, filters and AI, in one free image editor', beside the Apix window with a layered landscape open.">
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="brand/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="brand/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="brand/mark.svg">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Apix",
+  "applicationCategory": "MultimediaApplication",
+  "applicationSubCategory": "Image editor",
+  "operatingSystem": "Windows 10, Windows 11, Linux",
+  "url": "https://terminalis.github.io/apix/",
+  "downloadUrl": "https://apps.microsoft.com/detail/9NRCSG04R2SC",
+  "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+  "description": "Apix is a free, open-source image editor with layers, masks, blend modes, 26 tools, 21 adjustments and 37 filters, and AI that runs on your own computer to select subjects, cut them out, split photos into layers and upscale them.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "terminalis", "url": "https://github.com/terminalis" },
+  "screenshot": [
+    "https://terminalis.github.io/apix/screenshots/apix-light.png",
+    "https://terminalis.github.io/apix/screenshots/apix-dark.png"
+  ],
+  "featureList": [
+    "Layers with masks, 15 blend modes and opacity",
+    "26 tools, 21 adjustments and 37 filters",
+    "Select subject, AI Auto Mask and Cutout with an on-device model",
+    "AI extract layers: subject and background on separate layers",
+    "Super scale 2x, 3x, 4x and 8x with an on-device model",
+    "Generative fill and expand with your own image-editing provider key",
+    "Saves OpenRaster (.ora) projects and JPG, PNG, WebP and PDF images"
+  ]
+}
+</script>
+
+<link rel="stylesheet" href="site.css">
+
+<style>
+  .hero { text-align: center; padding: 70px 0 0; }
+  .kicker { font: 600 13px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 22px; }
+  h1 { font: 500 clamp(44px, 6.2vw, 84px)/1 var(--serif); letter-spacing: -2px; margin: 0 auto 26px; text-wrap: balance; }
+  h1 em { color: var(--accent); }
+  .lead { font-size: 19px; color: var(--muted); max-width: 58ch; margin: 0 auto 32px; }
+  .ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .note { font-size: 14px; color: var(--faint); margin: 16px 0 0; }
+  .shot { margin: 56px 0 0; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+  .shot img { display: block; width: 100%; height: auto; }
+
+  .band { margin-top: 90px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: repeat(4, 1fr); }
+  .band div { padding: 34px 28px; }
+  .band div + div { border-left: 1px solid var(--rule); }
+  .band b { display: block; font: 500 56px/1 var(--serif); letter-spacing: -1.5px; margin-bottom: 10px; }
+  .band span { color: var(--muted); font-size: 15px; }
+
+  .chapter { display: grid; grid-template-columns: 200px 1fr; gap: 40px; padding: 110px 0 0; scroll-margin-top: 20px; }
+  .chapter > * { min-width: 0; }
+  .chapter .num { font: 500 15px var(--mono); color: var(--faint); padding-top: 14px; border-top: 2px solid var(--ink); margin: 0; }
+  h2 { font: 500 clamp(34px, 4.2vw, 52px)/1.05 var(--serif); letter-spacing: -1.2px; margin: 0 0 22px; max-width: 18ch; }
+  .chapter p { color: var(--muted); max-width: 60ch; margin: 0 0 14px; }
+
+  .stage { perspective: 1800px; height: 470px; position: relative; margin-top: 10px; overflow: hidden; }
+  .stack { position: absolute; inset: 60px 15%; transform-style: preserve-3d; transform: scale(0.82) rotateX(56deg) rotateZ(-34deg); transition: transform 1.1s cubic-bezier(0.2, 0.7, 0.1, 1); }
+  .sheet { position: absolute; inset: 0; border-radius: 6px; background-size: cover; box-shadow: 0 0 0 1px var(--sheet-edge); transition: transform 1.1s cubic-bezier(0.2, 0.7, 0.1, 1), box-shadow 1.1s; }
+  .sheet:nth-child(1) { background-image: url(layers/0.png); }
+  .sheet:nth-child(2) { background-image: url(layers/1.png); transform: translateZ(46px); }
+  .sheet:nth-child(3) { background-image: url(layers/2.png); transform: translateZ(92px); }
+  .sheet:nth-child(4) { background-image: url(layers/3.png); transform: translateZ(138px); }
+  .sheet:nth-child(5) { background-image: url(layers/4.png); transform: translateZ(184px); }
+  .sheet:nth-child(6) { background-image: url(layers/5.png); transform: translateZ(230px); }
+  .stage.flat .stack { transform: scale(0.9) rotateX(0) rotateZ(0); }
+  .stage.flat .sheet { transform: none; box-shadow: var(--shadow); }
+  .toggle { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); font: 600 13px var(--mono); background: var(--paper-2); border: 1px solid var(--rule); border-radius: 999px; padding: 8px 16px; cursor: pointer; color: var(--ink); }
+
+  .tools { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 34px; border-top: 1px solid var(--rule); }
+  .tools div { padding: 22px 22px 22px 0; border-bottom: 1px solid var(--rule); }
+  .tools h3 { font: 600 15px var(--sans); margin: 0 0 6px; }
+  .tools p { font-size: 15px; margin: 0; }
+
+  .ai { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 34px; }
+  .ai div { background: var(--paper-2); border-radius: 14px; padding: 26px; }
+  .ai h3 { font: 500 24px/1.15 var(--serif); margin: 0 0 8px; letter-spacing: -0.3px; }
+  .ai p { font-size: 15.5px; margin: 0; }
+  .ai .tag { display: inline-block; font: 600 11.5px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+  .ai .remote .tag { color: var(--remote); }
+
+  .dl { margin: 120px 0 0; background: var(--dl-bg); color: var(--dl-ink); border: 1px solid var(--rule); border-radius: 22px; padding: 64px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: end; scroll-margin-top: 20px; }
+  .dl h2 { color: var(--dl-ink); margin: 0; }
+  .dl p { color: var(--dl-muted); margin: 14px 0 0; }
+  .dl .btns { display: grid; gap: 12px; }
+  .dl .btn { justify-content: space-between; background: var(--dl-btn); color: var(--dl-btn-ink); height: 58px; border-radius: 14px; }
+  .dl .btn small { opacity: 0.65; font-weight: 500; }
+
+  @media (max-width: 920px) {
+    .dl { grid-template-columns: 1fr; padding: 36px; }
+    .band { grid-template-columns: 1fr 1fr; }
+    .band div:nth-child(3) { border-left: 0; }
+    .band div:nth-child(n+3) { border-top: 1px solid var(--rule); }
+    .chapter { grid-template-columns: 1fr; gap: 16px; padding-top: 80px; }
+    .tools, .ai { grid-template-columns: 1fr; }
+    .stage { height: 340px; }
+    .stack { inset: 50px 8%; }
+  }
+  @media (max-width: 600px) {
+    h1 br { display: none; }
+    .hero { padding-top: 40px; }
+    .lead { font-size: 17px; }
+    .band div { padding: 26px 20px; }
+    .band b { font-size: 46px; }
+    .dl { padding: 28px; }
+  }
+</style>
+</head>
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+  <header class="site-head">
+    <a class="brand" href="./" aria-label="Apix, back to top">
+      <img src="brand/mark.svg" width="30" height="30" alt="">
+      Apix
+    </a>
+    <nav class="site-nav" aria-label="Page sections">
+      <a href="#layers">Layers</a>
+      <a href="#tools">Tools</a>
+      <a href="#ai">AI</a>
+      <a href="#get">Download</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-h">
+      <p class="kicker">Image editor · Windows and Linux</p>
+      <h1 id="hero-h">Layers, filters and <em>AI</em>, <br>in one free image editor</h1>
+      <p class="lead">Select a subject in one click, cut it out, split a photo into layers or upscale it 8×, with AI
+        models that run on your own computer. Around them, everything you expect from a photo editor: layers,
+        masks, 26 tools, 21 adjustments and 37 filters.</p>
+      <div class="ctas">
+        <a class="btn btn-solid" href="#get">Download Apix</a>
+        <a class="btn btn-line" href="https://github.com/terminalis/apix" rel="noopener">Source on GitHub</a>
+      </div>
+      <p class="note">Free and open source (GPL-3.0), for Windows 10/11 and Linux</p>
+      <figure class="shot">
+        <picture>
+          <source srcset="screenshots/apix-dark.png" media="(prefers-color-scheme: dark)">
+          <img src="screenshots/apix-light.png" width="1440" height="900" fetchpriority="high" decoding="async"
+               alt="Apix with a six-layer landscape open: tools on the left, the canvas in the middle, and the Navigator, Layers and History panels on the right.">
+        </picture>
+      </figure>
+    </section>
+
+    <section aria-label="Apix in numbers">
+      <div class="band">
+        <div><b>26</b><span>tools</span></div>
+        <div><b>21</b><span>adjustments</span></div>
+        <div><b>37</b><span>filters</span></div>
+        <div><b>15</b><span>blend modes</span></div>
+      </div>
+    </section>
+
+    <section class="chapter" id="layers" aria-labelledby="layers-h">
+      <p class="num">01 — Layers</p>
+      <div>
+        <h2 id="layers-h">Nothing is baked in until you say so.</h2>
+        <p>Every layer keeps its own mask, blend mode and opacity. Masks hide without erasing, and text, shapes
+          and frames stay editable.</p>
+        <p>Save the whole stack as OpenRaster (<code>.ora</code>), an open format for layered images, and Apix
+          reopens it as you left it. When you're done, save a JPG, PNG, WebP or PDF, or print it.</p>
+        <div class="stage" id="stage">
+          <div class="stack" role="img" aria-label="The six layers of the landscape in the screenshot, from Sky at the bottom to Lake at the top, spread apart in 3D.">
+            <div class="sheet"></div><div class="sheet"></div><div class="sheet"></div>
+            <div class="sheet"></div><div class="sheet"></div><div class="sheet"></div>
+          </div>
+          <button class="toggle" id="toggle" type="button" aria-pressed="false" hidden>Flatten</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="tools" aria-labelledby="tools-h">
+      <p class="num">02 — Tools</p>
+      <div>
+        <h2 id="tools-h">The whole kit, not a lite version.</h2>
+        <div class="tools">
+          <div><h3>Select</h3><p>Marquee, lasso, magic wand, select subject; save and restore selections.</p></div>
+          <div><h3>Retouch</h3><p>Heal, clone, liquify, dodge and burn, sponge, blur, sharpen and smudge.</p></div>
+          <div><h3>Draw</h3><p>Brush, eraser, pen, fill, gradient, shape, text and frame.</p></div>
+          <div><h3>Adjust</h3><p>Curves, levels, exposure, color balance, lookup tables and 16 more.</p></div>
+          <div><h3>Filter</h3><p>Gaussian, motion and radial blur, bloom, dehaze, halftone and 31 more.</p></div>
+          <div><h3>Transform</h3><p>Free transform and distort, crop with ratio and size presets, smart resize.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="ai" aria-labelledby="ai-h">
+      <p class="num">03 — AI</p>
+      <div>
+        <h2 id="ai-h">Clever where it helps.</h2>
+        <p>Each model downloads once, when you choose, and is checked against a fixed hash before use.</p>
+        <div class="ai">
+          <div><span class="tag">On device</span><h3>Select subject</h3><p>Finds the subject and selects it, masks it, or cuts it out.</p></div>
+          <div><span class="tag">On device</span><h3>Super scale</h3><p>Enlarges an image 2×, 3×, 4× or 8×.</p></div>
+          <div><span class="tag">On device</span><h3>Extract layers</h3><p>Splits a photo into subject and background layers, with the gap filled.</p></div>
+          <div class="remote"><span class="tag">Your key, your provider</span><h3>Generative fill and expand</h3><p>Paint in or extend an image with an image-editing service you choose. Off until you add a key.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="dl" id="get" aria-labelledby="get-h">
+      <div>
+        <h2 id="get-h">Get Apix.</h2>
+        <p>The Microsoft Store and Flatpak install it and keep it up to date.</p>
+      </div>
+      <div class="btns">
+        <a class="btn" href="https://apps.microsoft.com/detail/9NRCSG04R2SC" rel="noopener">Microsoft Store <small>Windows 10/11</small></a>
+        <a class="btn" href="https://terminalis.github.io/packages/flatpak/apix.flatpakref" rel="noopener">Flatpak <small>Linux</small></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <span>Apix · GPL-3.0-or-later</span>
+    <a href="privacy.html">Privacy policy</a>
+    <a href="https://github.com/terminalis/apix" rel="noopener">Source</a>
+    <a href="https://github.com/terminalis/apix/releases" rel="noopener">Releases</a>
+    <a href="https://github.com/terminalis/apix/issues" rel="noopener">Issues</a>
+  </footer>
+</div>
+
+<script>
+  var stage = document.getElementById('stage');
+  var toggle = document.getElementById('toggle');
+  toggle.hidden = false;
+  toggle.addEventListener('click', function () {
+    var flat = stage.classList.toggle('flat');
+    toggle.textContent = flat ? 'Explode' : 'Flatten';
+    toggle.setAttribute('aria-pressed', flat);
+  });
+</script>
+</body>
+</html>

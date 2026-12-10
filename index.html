@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Apix</title>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+
+  <body>
+    <nav id="menubar"></nav>
+    <div id="optionsbar"></div>
+    <div id="toolbar"></div>
+    <main id="workspace">
+      <canvas id="viewport"></canvas>
+      <div id="empty">
+        <p>Open an image, drop one here, or paste with Ctrl+V.</p>
+        <div class="row">
+          <button type="button" class="primary" id="empty-open">Open image</button>
+          <button type="button" id="empty-new">New image</button>
+        </div>
+      </div>
+    </main>
+    <aside id="panels">
+      <section class="panel" id="navigator-panel"></section>
+      <section class="panel" id="layers-panel"></section>
+      <section class="panel" id="history-panel"></section>
+    </aside>
+    <nav id="quicklinks"></nav>
+    <footer id="statusbar"></footer>
+  </body>
+</html>

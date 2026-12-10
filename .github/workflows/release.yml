@@ -1,0 +1,131 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read the app version from package.json
+        id: read
+        run: echo "version=$(node -p 'require("./package.json").version')" >> "$GITHUB_OUTPUT"
+
+      - name: Fail if tag does not match the app version
+        if: github.ref_type == 'tag'
+        env:
+          VERSION: ${{ steps.read.outputs.version }}
+        run: |
+          if [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
+            echo "tag $GITHUB_REF_NAME does not match package.json version v$VERSION" >&2
+            exit 1
+          fi
+
+      - name: Fail if the Flatpak metainfo has no entry for this version
+        env:
+          VERSION: ${{ steps.read.outputs.version }}
+        run: |
+          if ! grep -qF "<release version=\"$VERSION\"" flatpak/io.github.terminalis.Apix.metainfo.xml; then
+            echo "flatpak/io.github.terminalis.Apix.metainfo.xml has no <release version=\"$VERSION\"> entry" >&2
+            exit 1
+          fi
+
+  build-windows:
+    runs-on: windows-latest
+    needs: version
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build the exe
+        run: npm run tauri build
+
+      - name: Run Rust tests
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+
+      - name: Package the MSIX for the Microsoft Store
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: ./tools/package-msix.ps1 -Version $env:VERSION
+
+      - name: Attach the MSIX to the run
+        uses: actions/upload-artifact@v7
+        with:
+          path: out/Apix_*.msix
+          archive: false
+
+  test-linux:
+    runs-on: ubuntu-24.04
+    needs: version
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev build-essential curl wget file \
+            libxdo-dev librsvg2-dev xdg-utils
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+      - name: Run Rust tests
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+
+  build-flatpak:
+    needs: version
+    uses: ./.github/workflows/flatpak.yml
+
+  publish:
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    needs: [version, build-windows, test-linux, build-flatpak]
+    permissions:
+      contents: write
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            dist/*_x86_64.flatpak \
+            --verify-tag --generate-notes --title "Apix $VERSION"
+
+      - name: Add the bundle to the Flatpak repository
+        env:
+          GH_TOKEN: ${{ secrets.FLATPAK_REPO_TOKEN }}
+        run: gh workflow run publish.yml --repo terminalis/terminalis.github.io --ref main
