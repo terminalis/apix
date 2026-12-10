@@ -81,4 +81,5 @@ version lives in `package.json`, and each release needs a matching `<release>` e
 ## License
 
 Apix is free software, licensed under the GNU General Public License, version 3 or (at your option) any later version.
-See [LICENSE](LICENSE).
+See [LICENSE](LICENSE). An [additional permission](LICENSE-EXCEPTION.txt) covers the two Microsoft components in the Windows
+version.
