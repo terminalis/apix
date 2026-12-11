@@ -7,11 +7,10 @@ Apix is a free image editor for Windows and Linux, with layers, filters and AI t
   <img src="website/screenshots/apix-light.png" width="1440" alt="Apix with a six-layer landscape open: tools on the left, the canvas in the middle, and the Navigator, Layers and History panels on the right.">
 </picture>
 
+- On Windows, get it from the [Microsoft Store](https://apps.microsoft.com/detail/9NRCSG04R2SC).
 - On Linux, install it with Flatpak:
 
       flatpak install --user https://terminalis.github.io/packages/flatpak/apix.flatpakref
-
-- On Windows, the [Microsoft Store](https://apps.microsoft.com/detail/9NRCSG04R2SC) version is in review.
 
 ## What it does
 
