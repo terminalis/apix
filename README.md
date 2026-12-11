@@ -76,7 +76,7 @@ version lives in `package.json`, and each release needs a matching `<release>` e
 |---|---|
 | `src/` | The editor, in TypeScript: the document and layers at the top level, `tools/`, `ops/` for adjustments and filters, and `ui/` |
 | `src-tauri/` | The [Tauri](https://tauri.app) app, in Rust: on-device AI, model downloads, the provider connection and opening images from a URL |
-| `website/` | The site at [terminalis.github.io/apix](https://terminalis.github.io/apix/) |
+| `website/` | The site at [apixeditor.com](https://apixeditor.com/) |
 
 ## License
 
