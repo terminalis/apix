@@ -37,18 +37,18 @@
     <mediatype>image/webp</mediatype>
   </provides>
 
-  <url type="homepage">https://terminalis.github.io/apix/</url>
+  <url type="homepage">https://apixeditor.com/</url>
   <url type="bugtracker">https://github.com/terminalis/apix/issues</url>
   <url type="vcs-browser">https://github.com/terminalis/apix</url>
 
   <screenshots>
     <screenshot type="default">
       <caption>A layered landscape open in Apix</caption>
-      <image>https://terminalis.github.io/apix/screenshots/apix-light.png</image>
+      <image>https://apixeditor.com/screenshots/apix-light.png</image>
     </screenshot>
     <screenshot>
       <caption>The same image in the dark theme</caption>
-      <image>https://terminalis.github.io/apix/screenshots/apix-dark.png</image>
+      <image>https://apixeditor.com/screenshots/apix-dark.png</image>
     </screenshot>
   </screenshots>
 
