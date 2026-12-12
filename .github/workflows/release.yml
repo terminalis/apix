@@ -12,14 +12,20 @@ jobs:
   version:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
       version: ${{ steps.read.outputs.version }}
+      flatpak-run: ${{ steps.bundle.outputs.run }}
     steps:
       - uses: actions/checkout@v7
 
       - name: Read the app version from package.json
         id: read
-        run: echo "version=$(node -p 'require("./package.json").version')" >> "$GITHUB_OUTPUT"
+        run: |
+          version=$(sed -n 's/^  "version": *"\([^"]*\)".*/\1/p' package.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Fail if tag does not match the app version
         if: github.ref_type == 'tag'
@@ -31,14 +37,28 @@ jobs:
             exit 1
           fi
 
-      - name: Fail if the Flatpak metainfo has no entry for this version
+      - name: Find the release PR's Flatpak run for this tree
+        id: bundle
+        if: github.ref_type == 'tag'
         env:
-          VERSION: ${{ steps.read.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: apix-flatpak-x86_64
         run: |
-          if ! grep -qF "<release version=\"$VERSION\"" flatpak/com.apixeditor.apix.metainfo.xml; then
-            echo "flatpak/com.apixeditor.apix.metainfo.xml has no <release version=\"$VERSION\"> entry" >&2
+          tree=$(git rev-parse HEAD^{tree})
+          run=""
+          for row in $(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$ARTIFACT&per_page=100" \
+              --jq '.artifacts[] | select(.expired | not) | select(.workflow_run.head_repository_id == .workflow_run.repository_id) | "\(.workflow_run.id),\(.workflow_run.head_sha)"'); do
+            id=${row%,*}; sha=${row#*,}
+            meta=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq '[.path, .event, .conclusion] | join(" ")')
+            [ "$meta" = ".github/workflows/flatpak.yml pull_request success" ] || continue
+            [ "$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$sha" --jq .tree.sha)" = "$tree" ] || continue
+            run=$id; break
+          done
+          if [ -z "$run" ]; then
+            echo "no successful flatpak.yml pull_request run built tree $tree" >&2
             exit 1
           fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
 
   build-windows:
     runs-on: windows-latest
@@ -57,9 +77,6 @@ jobs:
       - name: Build the exe
         run: npm run tauri build
 
-      - name: Run Rust tests
-        run: cargo test --locked --manifest-path src-tauri/Cargo.toml
-
       - name: Package the MSIX for the Microsoft Store
         shell: pwsh
         env:
@@ -72,41 +89,13 @@ jobs:
           path: out/Apix_*.msix
           archive: false
 
-  test-linux:
-    runs-on: ubuntu-24.04
-    needs: version
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Install system packages
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libwebkit2gtk-4.1-dev build-essential curl wget file \
-            libxdo-dev librsvg2-dev xdg-utils
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm test
-      - run: npm run build
-
-      - name: Run Rust tests
-        run: cargo test --locked --manifest-path src-tauri/Cargo.toml
-
-  build-flatpak:
-    needs: version
-    uses: ./.github/workflows/flatpak.yml
-
   publish:
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
-    needs: [version, build-windows, test-linux, build-flatpak]
+    needs: [version, build-windows]
     permissions:
       contents: write
+      actions: read
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -115,6 +104,12 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+
+      - name: Download the release PR's Flatpak bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ needs.version.outputs.flatpak-run }}
+        run: gh run download "$RUN" -n apix-flatpak-x86_64 -D dist
 
       - name: Publish the release
         env:

@@ -11,10 +11,13 @@ on:
       - tools/flatpak-cargo-sources.sh
       - tools/flatpak-node-sources.sh
       - .github/workflows/flatpak.yml
-  workflow_call:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   flatpak:
@@ -25,12 +28,31 @@ jobs:
       options: --privileged
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
 
       - name: Read the app version from package.json
         id: read
         run: |
           version=$(sed -n 's/^  "version": *"\([^"]*\)".*/\1/p' package.json)
           echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Fail if the Flatpak metainfo has no entry for this version
+        env:
+          VERSION: ${{ steps.read.outputs.version }}
+        run: |
+          if ! grep -qF "<release version=\"$VERSION\"" flatpak/com.apixeditor.apix.metainfo.xml; then
+            echo "flatpak/com.apixeditor.apix.metainfo.xml has no <release version=\"$VERSION\"> entry" >&2
+            exit 1
+          fi
+
+      - name: Fail if the CI image and the manifest's runtime differ
+        run: |
+          manifest=$(sed -n "s/^runtime-version: *'\{0,1\}\([0-9][0-9.]*\)'\{0,1\}.*/\1/p" flatpak/com.apixeditor.apix.yml)
+          if [ "$manifest" != "51" ]; then
+            echo "flatpak/com.apixeditor.apix.yml uses runtime $manifest but the job's image is gnome-51" >&2
+            exit 1
+          fi
 
       - name: Generate cargo-sources.json
         run: bash tools/flatpak-cargo-sources.sh
