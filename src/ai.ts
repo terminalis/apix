@@ -27,8 +27,10 @@ export interface ModelStatus {
   present: boolean;
 }
 
-export const keyPresent = () => invoke<boolean>("ai_key_present");
-export const setKey = (key: string) => invoke<void>("ai_key_set", { key });
+export type KeyState = "saved" | "session" | "none";
+
+export const keyState = () => invoke<KeyState>("ai_key_state");
+export const setKey = (key: string) => invoke<KeyState>("ai_key_set", { key });
 export const clearKey = () => invoke<void>("ai_key_clear");
 export const modelsStatus = () => invoke<ModelStatus[]>("models_status");
 export const removeModel = (id: string) => invoke<void>("model_remove", { id });
@@ -174,5 +176,5 @@ export async function generativeEdit(image: HTMLCanvasElement, mask: HTMLCanvasE
 
 export async function providerReady() {
   const s = providerSettings();
-  return !!s.baseUrl && !!s.model && (await keyPresent());
+  return !!s.baseUrl && !!s.model && (await keyState()) !== "none";
 }

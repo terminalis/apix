@@ -1,13 +1,14 @@
 import {
   clearKey,
   downloadModel,
-  keyPresent,
+  keyState,
   megabytes,
   modelsStatus,
   providerSettings,
   removeModel,
   saveProviderSettings,
   setKey,
+  type KeyState,
   type ModelStatus,
 } from "../ai";
 import { button, el } from "./controls";
@@ -17,16 +18,21 @@ export async function preferencesDialog(note = "") {
   const baseUrl = el("input", { type: "url", value: settings.baseUrl, placeholder: "https://api.example.com/v1" });
   const model = el("input", { type: "text", value: settings.model, placeholder: "model id" });
   const key = el("input", { type: "password", placeholder: "paste a key to replace", autocomplete: "off" });
-  const keyState = el("span", { class: "unit" });
+  const keyLabel = el("span", { class: "unit" });
   const status = el("p", { class: "dialog-text" });
-  const showKeyState = async () => (keyState.textContent = (await keyPresent()) ? "Key saved" : "No key");
+  const keyLabels: Record<KeyState, string> = {
+    saved: "Key saved",
+    session: "Key kept until Apix quits",
+    none: "No key",
+  };
+  const showKeyState = (state: KeyState) => (keyLabel.textContent = keyLabels[state]);
+  const refreshKeyState = async () => showKeyState(await keyState());
   const report = (err: unknown) => (status.textContent = err instanceof Error ? err.message : String(err));
 
   const saveKey = button("Save key", async () => {
     try {
-      await setKey(key.value);
+      showKeyState(await setKey(key.value));
       key.value = "";
-      await showKeyState();
     } catch (err) {
       report(err);
     }
@@ -34,7 +40,7 @@ export async function preferencesDialog(note = "") {
   const clear = button("Clear key", async () => {
     try {
       await clearKey();
-      await showKeyState();
+      showKeyState("none");
     } catch (err) {
       report(err);
     }
@@ -80,11 +86,11 @@ export async function preferencesDialog(note = "") {
       { class: "op-controls" },
       ...(note ? [el("p", { class: "dialog-text" }, note)] : []),
       el("h3", {}, "AI provider"),
-      el("p", { class: "dialog-text" }, "Generative fill and expand use an OpenAI-compatible image-edit endpoint (/images/edits) with your own key. The key is kept in the system credential store."),
+      el("p", { class: "dialog-text" }, "Generative fill and expand use an OpenAI-compatible image-edit endpoint (/images/edits) with your own key. The key is kept on this computer, protected by your system's credential store."),
       field("Base URL", baseUrl),
       field("Model", model),
       field("API key", key),
-      el("div", { class: "row" }, keyState, saveKey, clear),
+      el("div", { class: "row" }, keyLabel, saveKey, clear),
       el("h3", {}, "On-device models"),
       el("p", { class: "dialog-text" }, "Subject selection, AI masks, extract layers and super scale run on this computer. Models are downloaded from huggingface.co only when you choose. The high-quality subject model is used instead of the standard one when present."),
       modelRows,
@@ -98,5 +104,5 @@ export async function preferencesDialog(note = "") {
   });
   document.body.append(dialog);
   dialog.showModal();
-  await Promise.all([showKeyState(), renderModels()]).catch(report);
+  await Promise.all([refreshKeyState(), renderModels()]).catch(report);
 }

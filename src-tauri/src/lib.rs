@@ -50,7 +50,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             provider::ai_key_set,
             provider::ai_key_clear,
-            provider::ai_key_present,
+            provider::ai_key_state,
             provider::ai_edit,
             models::models_status,
             models::model_download,
