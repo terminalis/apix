@@ -1,6 +1,6 @@
 # Flatpak
 
-`io.github.terminalis.Apix.yml` builds Apix as a Flatpak on the GNOME runtime. The app gets a Wayland window (X11 as
+`com.apixeditor.apix.yml` builds Apix as a Flatpak on the GNOME runtime. The app gets a Wayland window (X11 as
 a fallback), the GPU, the network, and the system's secret store for the AI provider key. It has no filesystem access:
 files come and go through the desktop portals.
 
@@ -20,8 +20,8 @@ updated, take the new archive's URL and hash from its `dist.tsv`.
 ```sh
 flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak install --user -y flathub org.flatpak.Builder
-flatpak run org.flatpak.Builder --force-clean --user --install --install-deps-from=flathub --repo=repo builddir flatpak/io.github.terminalis.Apix.yml
-flatpak run io.github.terminalis.Apix
+flatpak run org.flatpak.Builder --force-clean --user --install --install-deps-from=flathub --repo=repo builddir flatpak/com.apixeditor.apix.yml
+flatpak run com.apixeditor.apix
 ```
 
 In WSL, add `--disable-rofiles-fuse` to the build command.
@@ -29,7 +29,7 @@ In WSL, add `--disable-rofiles-fuse` to the build command.
 ## Lint
 
 ```sh
-flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest flatpak/io.github.terminalis.Apix.yml
+flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest flatpak/com.apixeditor.apix.yml
 flatpak run --command=flatpak-builder-lint org.flatpak.Builder --exceptions --user-exceptions flatpak/lint-exceptions.json repo repo
 ```
 
