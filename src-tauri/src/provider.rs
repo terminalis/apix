@@ -2,7 +2,7 @@ use base64::Engine;
 use reqwest::multipart::{Form, Part};
 use tauri::ipc::{InvokeBody, Request, Response};
 
-const SERVICE: &str = "com.apixeditor";
+const SERVICE: &str = "io.github.terminalis.Apix";
 const ACCOUNT: &str = "ai-provider";
 
 fn entry() -> Result<keyring::v1::Entry, String> {

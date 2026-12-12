@@ -284,7 +284,7 @@ mod tests {
         use super::{MASK_SIZE, load, segment_rgba, upscale_rgba};
         use crate::models::{fetch, model};
         let dir = std::path::PathBuf::from(std::env::var("APPDATA").unwrap())
-            .join("com.apixeditor")
+            .join("io.github.terminalis.Apix")
             .join("models");
         for id in ["mask-standard", "upscale-x2", "upscale-x4"] {
             let target = dir.join(format!("{id}.onnx"));
