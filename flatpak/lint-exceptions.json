@@ -1,5 +1,5 @@
 {
-  "io.github.terminalis.Apix": [
+  "com.apixeditor.apix": [
     "appstream-external-screenshot-url",
     "appstream-screenshots-not-mirrored-in-ostree"
   ]

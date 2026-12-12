@@ -39,23 +39,23 @@ jobs:
         run: bash tools/flatpak-node-sources.sh
 
       - name: Lint the manifest
-        run: flatpak-builder-lint manifest flatpak/io.github.terminalis.Apix.yml
+        run: flatpak-builder-lint manifest flatpak/com.apixeditor.apix.yml
 
       - name: Build the bundle
         uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
-          manifest-path: flatpak/io.github.terminalis.Apix.yml
+          manifest-path: flatpak/com.apixeditor.apix.yml
           bundle: Apix_${{ steps.read.outputs.version }}_x86_64.flatpak
           artifact-name: apix-flatpak-x86_64
           build-dir: builddir
-          cache-key: flatpak-builder-${{ hashFiles('flatpak/io.github.terminalis.Apix.yml', 'src-tauri/Cargo.lock', 'package-lock.json') }}
+          cache-key: flatpak-builder-${{ hashFiles('flatpak/com.apixeditor.apix.yml', 'src-tauri/Cargo.lock', 'package-lock.json') }}
 
       - name: Show the catalogue report
         continue-on-error: true
         run: |
           appstreamcli --version
-          appstreamcli compose --print-report full --no-color --prefix=/ --origin=io.github.terminalis.Apix \
-            --components=io.github.terminalis.Apix,io.github.terminalis.Apix.desktop \
+          appstreamcli compose --print-report full --no-color --prefix=/ --origin=com.apixeditor.apix \
+            --components=com.apixeditor.apix,com.apixeditor.apix.desktop \
             --result-root=/tmp/compose builddir/files
 
       - name: Lint the build
