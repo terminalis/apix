@@ -68,6 +68,12 @@
   </supports>
 
   <releases>
+    <release version="1.0.1" date="2026-12-12">
+      <description>
+        <p>The Flatpak app ID is now com.apixeditor.apix.</p>
+        <p>Your provider key is kept in Apix's own encrypted keyring, unlocked through your desktop's Secret portal, and Apix no longer has access to the rest of your keyring. If your desktop has no Secret portal, Apix keeps the key until it quits.</p>
+      </description>
+    </release>
     <release version="1.0.0" date="2026-12-11">
       <description>
         <p>Apix is now available as a desktop app.</p>
