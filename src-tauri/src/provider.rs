@@ -2,44 +2,124 @@ use base64::Engine;
 use reqwest::multipart::{Form, Part};
 use tauri::ipc::{InvokeBody, Request, Response};
 
-const SERVICE: &str = "com.apixeditor";
-const ACCOUNT: &str = "ai-provider";
+use std::sync::Mutex;
 
-fn entry() -> Result<keyring::v1::Entry, String> {
-    keyring::v1::Entry::new(SERVICE, ACCOUNT)
-        .map_err(|e| format!("Credential store unavailable: {e}"))
+/// The key, when the credential store couldn't keep it: it lasts until Apix quits.
+static SESSION_KEY: Mutex<Option<String>> = Mutex::new(None);
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum KeyState {
+    Saved,
+    Session,
+    None,
 }
 
-fn stored_key() -> Result<Option<String>, String> {
-    match entry()?.get_password() {
-        Ok(key) => Ok(Some(key)),
-        Err(keyring::v1::Error::NoEntry) => Ok(None),
-        Err(e) => Err(format!("Could not read the API key: {e}")),
+async fn stored_key() -> Option<String> {
+    let session = SESSION_KEY.lock().unwrap().clone();
+    match session {
+        Some(key) => Some(key),
+        None => store::load().await,
     }
 }
 
 #[tauri::command]
-pub fn ai_key_set(key: String) -> Result<(), String> {
+pub async fn ai_key_set(key: String) -> Result<KeyState, String> {
     let key = key.trim();
     if key.is_empty() {
         return Err("The API key is empty.".into());
     }
-    entry()?
-        .set_password(key)
-        .map_err(|e| format!("Could not save the API key: {e}"))
-}
-
-#[tauri::command]
-pub fn ai_key_clear() -> Result<(), String> {
-    match entry()?.delete_credential() {
-        Ok(()) | Err(keyring::v1::Error::NoEntry) => Ok(()),
-        Err(e) => Err(format!("Could not remove the API key: {e}")),
+    if store::save(key).await {
+        *SESSION_KEY.lock().unwrap() = None;
+        Ok(KeyState::Saved)
+    } else {
+        *SESSION_KEY.lock().unwrap() = Some(key.to_string());
+        Ok(KeyState::Session)
     }
 }
 
 #[tauri::command]
-pub fn ai_key_present() -> Result<bool, String> {
-    Ok(stored_key()?.is_some())
+pub async fn ai_key_clear() {
+    *SESSION_KEY.lock().unwrap() = None;
+    store::forget().await;
+}
+
+#[tauri::command]
+pub async fn ai_key_state() -> KeyState {
+    if SESSION_KEY.lock().unwrap().is_some() {
+        KeyState::Session
+    } else if store::load().await.is_some() {
+        KeyState::Saved
+    } else {
+        KeyState::None
+    }
+}
+
+/// The key in Credential Manager on Windows and the Keychain on macOS.
+#[cfg(not(target_os = "linux"))]
+mod store {
+    fn entry() -> Option<keyring::v1::Entry> {
+        keyring::v1::Entry::new("com.apixeditor", "ai-provider").ok()
+    }
+
+    pub async fn load() -> Option<String> {
+        entry()?.get_password().ok()
+    }
+
+    /// Keeps the key, replacing any earlier one; false when the credential store can't.
+    pub async fn save(key: &str) -> bool {
+        entry().is_some_and(|entry| entry.set_password(key).is_ok())
+    }
+
+    pub async fn forget() {
+        if let Some(entry) = entry() {
+            let _ = entry.delete_credential();
+        }
+    }
+}
+
+/// The key in the app's keyring file, which oo7 encrypts with the key the Secret portal gives the Flatpak.
+/// Without that key nothing is kept, and the key lasts until Apix quits.
+#[cfg(target_os = "linux")]
+mod store {
+    use oo7::file::UnlockedKeyring;
+
+    const SERVICE: [(&str, &str); 1] = [("service", "ai-provider")];
+
+    async fn keyring() -> Option<UnlockedKeyring> {
+        let secret = oo7::ashpd::desktop::secret::retrieve().await.ok()?;
+        UnlockedKeyring::open("default", Some(oo7::Secret::from(secret)))
+            .await
+            .ok()
+    }
+
+    pub async fn load() -> Option<String> {
+        let items = keyring().await?.search_items(&SERVICE).await.ok()?;
+        String::from_utf8(items.first()?.secret().to_vec()).ok()
+    }
+
+    /// Keeps the key, replacing any earlier one; false when the portal gives no key.
+    pub async fn save(key: &str) -> bool {
+        let Some(keyring) = keyring().await else {
+            return false;
+        };
+        keyring.delete(&SERVICE).await.is_ok()
+            && keyring
+                .create_item(
+                    "Apix: AI provider key",
+                    &SERVICE,
+                    key.as_bytes().to_vec(),
+                    false,
+                )
+                .await
+                .is_ok()
+    }
+
+    pub async fn forget() {
+        if let Some(keyring) = keyring().await {
+            let _ = keyring.delete(&SERVICE).await;
+        }
+    }
 }
 
 fn header<'a>(request: &'a Request<'_>, name: &str) -> Result<String, String> {
@@ -83,7 +163,9 @@ pub async fn ai_edit(request: Request<'_>) -> Result<Response, String> {
     if split > body.len() {
         return Err("Bad image length.".into());
     }
-    let key = stored_key()?.ok_or("No API key is saved. Add one in Edit → Preferences.")?;
+    let key = stored_key()
+        .await
+        .ok_or("No API key is saved. Add one in Edit → Preferences.")?;
     edit(
         &base_url,
         &key,
